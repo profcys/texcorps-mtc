@@ -39,7 +39,7 @@ export function Login() {
           <Button className="mt-6 w-full" onClick={async () => { try { await login(); } catch (x) { setErr(x); } }}>{t("Google 계정으로 로그인", "Sign in with Google")}</Button>
         )}
         <div className="mt-3"><ErrorBox error={err} /></div>
-        <p className="mt-6 text-xs text-slate-500">{t("Google Drive 권한(drive.file)은 사용자가 직접 선택한 파일과 이 서비스가 생성한 보고서에만 사용됩니다.", "Drive access (drive.file) is limited to files you pick and reports this service creates.")}</p>
+        <p className="mt-6 text-xs text-slate-500">{t("로그인에는 기본 프로필만 사용합니다. Google Drive 권한(drive.file)은 파일 불러오기나 보고서 내보내기를 처음 할 때만 요청하며, 직접 선택한 파일과 이 서비스가 만든 보고서에만 사용됩니다.", "Drive access (drive.file) is limited to files you pick and reports this service creates.")}</p>
       </div>
     </div>
   );

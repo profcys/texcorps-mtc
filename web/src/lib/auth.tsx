@@ -38,12 +38,30 @@ function saveGoogleToken(token?: string | null) {
   try { sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token, exp: Date.now() + 55 * 60 * 1000 })); } catch { /* ignore */ }
 }
 
+const HINT_KEY = "g_login_hint";
+/** The last signed-in Google email, so Google can skip its account chooser on the next sign-in. */
+function hintParams(): Record<string, string> {
+  try { const h = localStorage.getItem(HINT_KEY) ?? auth?.currentUser?.email; return h ? { login_hint: h } : {}; } catch { return {}; }
+}
+function rememberHint(email?: string | null) { try { if (email) localStorage.setItem(HINT_KEY, email); } catch { /* ignore */ } }
+
+/** Plain sign-in: basic profile only, no forced consent screen. Drive access is asked for later, only when a feature needs it. */
+async function signInGoogle(): Promise<void> {
+  if (!auth) return;
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters(hintParams());
+  const res = await signInWithPopup(auth, p);
+  rememberHint(res.user.email);
+}
+
+/** Drive (drive.file) access for Picker and report export; Google shows its consent screen only the first time. */
 export async function connectGoogle(): Promise<string | null> {
   if (!auth) return null;
   const p = new GoogleAuthProvider();
   GOOGLE_SCOPES.forEach((s) => p.addScope(s));
-  p.setCustomParameters({ prompt: "consent" });
+  p.setCustomParameters({ ...hintParams(), include_granted_scopes: "true" });
   const res = await signInWithPopup(auth, p);
+  rememberHint(res.user.email);
   const token = GoogleAuthProvider.credentialFromResult(res)?.accessToken ?? null;
   saveGoogleToken(token);
   return token;
@@ -64,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (auth) return onIdTokenChanged(auth, (u) => { setUser(u); setReady(true); }); }, []);
   const login = async (devEmail?: string) => {
     if (DEV_LOGIN) { if (devEmail) { localStorage.setItem("devUser", devEmail); setDevUser(devEmail); } return; }
-    await connectGoogle();
+    await signInGoogle();
   };
   const logout = async () => {
     sessionStorage.removeItem(TOKEN_KEY);
