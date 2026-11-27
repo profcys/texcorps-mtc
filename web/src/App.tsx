@@ -31,6 +31,7 @@ function TeamRoutes({ me }: { me: any }) {
                 <Route path="info" element={<TeamInfo />} />
                 <Route path="bmc" element={<BmcPage />} />
                 <Route path="segments" element={<Segments />} />
+                <Route path="ai" element={<AISettings />} />
                 <Route path="hypotheses" element={<Hypotheses />} />
                 <Route path="feedback" element={<Feedback />} />
                 <Route path="s1" element={<Stage1Dashboard />} />

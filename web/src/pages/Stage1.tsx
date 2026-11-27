@@ -9,6 +9,7 @@ import { api } from "../lib/api";
 import { useApi } from "../lib/hooks";
 import { useI18n } from "../lib/i18n";
 import { useTeam } from "../lib/team";
+import { AIQuickSetup } from "./Common";
 
 const STEPS = [["market", "AI 시장 전문가"], ["industry", "AI 산업 전문가"], ["customer", "AI 고객 전문가"], ["falsification", "AI 반증 전문가"], ["blocks", "BMC 영역별 검토"], ["fits", "4대 Fit 평가"], ["mentor", "AI 멘토 종합"]] as const;
 
@@ -50,6 +51,7 @@ export function Stage1Dashboard() {
   };
   return (
     <div className="space-y-4">
+      <AIQuickSetup fullLink={`${base}/ai`} />
       <PageHeader tone="s1" title={t("기본검증 대시보드", "Stage 1 dashboard")} sub={t("AI 시장·산업·고객·반증 전문가와 AI 멘토가 현재 BMC 버전을 사전검토합니다.", "AI experts pre-review the current BMC version.")}
         actions={<><Button busy={a.busy === "start"} disabled={!team.currentBmcVersionId} onClick={() => runAll()}>{t("새 AI 사전검토 실행", "Run AI pre-review")}</Button>
           {latest && latest.status !== "completed" && <Button variant="secondary" onClick={() => runAll(latest)}>{t("중단된 검토 이어서 실행", "Resume")}</Button>}</>} />

@@ -13,7 +13,7 @@ export function teamMenu(base: string, staff: boolean): Group[] {
   const g: Group[] = [
     { ko: "공통", en: "Common", tone: "common", items: [
       { to: base, ko: "홈", en: "Home" }, { to: `${base}/info`, ko: "창업팀 정보", en: "Team info" }, { to: `${base}/bmc`, ko: "BMC 등록 및 편집", en: "BMC" },
-      { to: `${base}/segments`, ko: "고객 세그먼트", en: "Customer segments" }, { to: `${base}/hypotheses`, ko: "가설 관리", en: "Hypotheses" }, { to: "/settings/ai", ko: "AI 및 API 설정", en: "AI & API settings" },
+      { to: `${base}/segments`, ko: "고객 세그먼트", en: "Customer segments" }, { to: `${base}/hypotheses`, ko: "가설 관리", en: "Hypotheses" }, { to: `${base}/ai`, ko: "AI 및 API 설정", en: "AI & API settings" },
     ] },
     { ko: "MTC 1단계 · AI 사전검토", en: "MTC Stage 1 · AI pre-review", tone: "s1", items: [
       { to: `${base}/s1`, ko: "기본검증 대시보드", en: "Stage 1 dashboard" }, { to: `${base}/s1/expert/market`, ko: "AI 시장 전문가", en: "AI market expert" },

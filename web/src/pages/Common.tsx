@@ -78,6 +78,7 @@ export function Home({ me, reloadMe }: { me: any; reloadMe: () => void }) {
           <div className="mt-3 flex justify-end gap-2"><Button variant="secondary" onClick={() => setForm(null)}>{t("취소", "Cancel")}</Button><Button busy={a.busy === "c"} onClick={create}>{t("생성", "Create")}</Button></div>
         </Card>
       )}
+      <AIQuickSetup fullLink="/settings/ai" />
       {!teams.length ? <Empty>{t("소속된 창업팀이 없습니다. 팀장이 초대하면 로그인 시 자동으로 합류됩니다.", "No team yet. Invited teams appear automatically.")}</Empty> : (
         <div className="grid gap-3 md:grid-cols-2">
           {teams.map((x: any) => (
@@ -105,6 +106,7 @@ export function TeamHome() {
   const real = (ev.data ?? []).filter((e) => e.isReal);
   return (
     <div className="mx-auto max-w-6xl">
+      <AIQuickSetup fullLink={`${base}/ai`} />
       <PageHeader title={`${team.name} · ${team.itemName ?? ""}`} sub={t("수행 단계를 선택하세요. 1단계는 AI 기반 사전검토, 2단계는 실제 고객·시장 증거 기반 심화검증입니다.", "Choose your stage.")} />
       <div className="mb-4 grid gap-3 md:grid-cols-3">
         {STAGE_MODES.map((m) => (
@@ -197,6 +199,64 @@ export function Segments() {
   );
 }
 
+/** Compact "pick a generative AI + paste the API key" card shown on dashboards. */
+export function AIQuickSetup({ fullLink }: { fullLink: string }) {
+  const { t } = useI18n();
+  const keys = useApi<any[]>("/me/keys");
+  const models = useApi<any[]>("/ai/models");
+  const settings = useApi<any>("/me/ai-settings");
+  const a = useAction();
+  const [prov, setProv] = useState<string>("");
+  const [model, setModel] = useState<string>("");
+  const [key, setKey] = useState("");
+  const [msg, setMsg] = useState<any>(null);
+  const modelsOf = (p: string) => (models.data ?? []).filter((m) => m.provider === p);
+  useEffect(() => {
+    if (!settings.data || prov) return;
+    const p = settings.data.defaultProvider && settings.data.defaultProvider !== "mock" ? settings.data.defaultProvider : (keys.data?.[0]?.provider ?? "gemini");
+    setProv(p); setModel(settings.data.defaultProvider === p ? settings.data.defaultModel ?? "" : "");
+  }, [settings.data, keys.data]);
+  const k = keys.data?.find((x) => x.provider === prov);
+  const active = settings.data?.defaultProvider;
+  const ready = !!active && active !== "mock" && keys.data?.some((x) => x.provider === active);
+  const save = async () => {
+    const m = model || modelsOf(prov)[0]?.id;
+    const r = await a.run("q", async () => {
+      if (key) await api.put(`/me/keys/${prov}`, { key });
+      await api.put("/me/ai-settings", { ...(settings.data ?? {}), defaultProvider: prov, defaultModel: m });
+      return api.post(`/me/keys/${prov}/test`, { model: m });
+    });
+    if (r) { setMsg(r); setKey(""); keys.reload(); settings.reload(); }
+  };
+  return (
+    <Card title={t("생성형 AI 선택 · API 키", "Generative AI & API key")} tone="s1" className="mb-4"
+      actions={<Link to={fullLink} className="text-sm text-s1-600 underline">{t("상세 설정", "Advanced")}</Link>}>
+      <div className="mb-2 text-sm">{ready
+        ? <Badge tone="green">{t("사용 중", "Active")}: {active} · {settings.data?.defaultModel}</Badge>
+        : <Badge tone="warn">{t("AI가 아직 설정되지 않았습니다. 1단계 AI 사전검토와 AI 모의 인터뷰를 쓰려면 키를 등록하세요.", "AI not configured yet.")}</Badge>}</div>
+      <div className="grid items-end gap-2 md:grid-cols-[1fr_1fr_2fr_auto]">
+        <Field label={t("생성형 AI", "Provider")}>
+          <select className="input" value={prov} onChange={(e) => { setProv(e.target.value); setModel(""); setMsg(null); }}>
+            {AI_PROVIDERS.map((p) => <option key={p.key} value={p.key}>{p.ko}</option>)}
+          </select>
+        </Field>
+        <Field label={t("모델", "Model")}>
+          <select className="input" value={model || modelsOf(prov)[0]?.id || ""} onChange={(e) => setModel(e.target.value)}>
+            {modelsOf(prov).map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+          </select>
+        </Field>
+        <Field label={k ? `${t("API 키 (등록됨", "API key (set")}: ${k.masked})` : t("API 키", "API key")}>
+          <input type="password" autoComplete="off" className="input" placeholder={k ? t("바꿀 때만 입력", "Only to replace") : t("API 키 붙여넣기", "Paste API key")} value={key} onChange={(e) => setKey(e.target.value)} />
+        </Field>
+        <Button busy={a.busy === "q"} disabled={!prov || (!key && !k)} onClick={save}>{t("저장 후 연결 테스트", "Save & test")}</Button>
+      </div>
+      {msg && <div className={`mt-2 text-sm ${msg.ok ? "text-emerald-700" : "text-rose-700"}`}>{msg.ok ? t("연결 성공. 이제 AI 기능을 사용할 수 있습니다.", "Connected.") : msg.message}</div>}
+      <p className="mt-2 text-xs text-slate-500">{t("키는 본인 계정에만 저장되며 본인만 읽을 수 있습니다. 화면에는 앞뒤 일부만 표시됩니다.", "Keys are stored under your account and readable only by you.")}</p>
+      <ErrorBox error={a.error} />
+    </Card>
+  );
+}
+
 export function AISettings() {
   const { t } = useI18n();
   const keys = useApi<any[]>("/me/keys");
@@ -217,7 +277,7 @@ export function AISettings() {
   );
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <PageHeader title={t("AI 모델 및 API 키 설정", "AI models & API keys")} sub={t("API 키는 서버의 Google Secret Manager에 저장되며 화면·브라우저·로그에 원문이 표시되지 않습니다. 키는 본인만 사용합니다.", "Keys are stored in Secret Manager; never shown or logged.")} />
+      <PageHeader title={t("AI 모델 및 API 키 설정", "AI models & API keys")} sub={t("API 키는 본인 계정에만 저장되며 본인만 읽을 수 있습니다. 화면에는 앞뒤 일부만 표시되고 로그에 남지 않습니다.", "Keys are stored under your account, readable only by you, never logged.")} />
       <Card title={t("API 키", "API keys")}>
         <div className="space-y-3">
           {AI_PROVIDERS.map((p) => {
