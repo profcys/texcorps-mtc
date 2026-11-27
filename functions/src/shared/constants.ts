@@ -423,11 +423,13 @@ export const DEFAULT_MODELS: { provider: ProviderKey; id: string; label: string;
   { provider: "claude", id: "claude-opus-5-5", label: "Claude Opus 5.5", inPrice: 4, outPrice: 20, vision: true, default: true },
   { provider: "claude", id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", inPrice: 2, outPrice: 10, vision: true },
   { provider: "claude", id: "claude-haiku-5-5", label: "Claude Haiku 5.5", inPrice: 0.1, outPrice: 0.5, vision: true },
-  { provider: "gemini", id: "gemini-2.5-pro", label: "Gemini 2.5 Pro", inPrice: 1.25, outPrice: 10, vision: true, default: true },
-  { provider: "gemini", id: "gemini-2.5-flash", label: "Gemini 2.5 Flash", inPrice: 0.3, outPrice: 2.5, vision: true },
+  { provider: "gemini", id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", inPrice: 0.3, outPrice: 2.5, vision: true, default: true },
   { provider: "openai", id: "gpt-5", label: "GPT-5", inPrice: 1.25, outPrice: 10, vision: true, default: true },
   { provider: "openai", id: "gpt-5-mini", label: "GPT-5 mini", inPrice: 0.25, outPrice: 2, vision: true },
 ];
+
+/** Model ids the providers have retired; saved settings that still point at them fall back to the provider default. */
+export const RETIRED_MODELS = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash"];
 
 // ---------------------------------------------------------------- Reports (spec:ch24-26)
 export const REPORT_TYPES = [

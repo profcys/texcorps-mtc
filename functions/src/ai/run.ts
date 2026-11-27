@@ -1,6 +1,6 @@
 import type { ZodTypeAny, z } from "zod";
 import { Ctx, HttpError, getSettings, nowIso } from "../context.js";
-import type { ProviderKey } from "../shared/constants.js";
+import { RETIRED_MODELS, type ProviderKey } from "../shared/constants.js";
 import type { AISettings, KeyMeta } from "../shared/types.js";
 import { secretRefFor } from "../secrets/types.js";
 import { S, SchemaName } from "./schemas.js";
@@ -21,9 +21,10 @@ export async function resolveModel(ctx: Ctx, roleKey?: string, stage?: "stage1" 
   if (override?.provider && override.model) return override;
   const s = await getAISettings(ctx);
   const pick = (roleKey && s.roleModels?.[roleKey]) || (stage && s.stageModels?.[stage]) || (s.defaultProvider && s.defaultModel ? { provider: s.defaultProvider, model: s.defaultModel } : null);
-  if (pick && pick.provider && pick.model) return pick;
-  const keys = await ctx.deps.store.list<KeyMeta>(`users/${ctx.uid}/keys`);
   const settings = await getSettings(ctx.deps);
+  const fallback = (provider: ProviderKey) => (settings.models.find((x) => x.provider === provider && x.default) ?? settings.models.find((x) => x.provider === provider))?.id;
+  if (pick && pick.provider && pick.model) return RETIRED_MODELS.includes(pick.model) ? { provider: pick.provider, model: fallback(pick.provider) ?? pick.model } : pick;
+  const keys = await ctx.deps.store.list<KeyMeta>(`users/${ctx.uid}/keys`);
   for (const k of keys) {
     const m = settings.models.find((x) => x.provider === k.provider && x.default) ?? settings.models.find((x) => x.provider === k.provider);
     if (m) return { provider: k.provider, model: m.id };

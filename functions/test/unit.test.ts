@@ -43,3 +43,12 @@ describe("Firestore nested arrays", () => {
     expect(decodeNested(enc)).toEqual(doc);
   });
 });
+
+describe("gemini model retirement", () => {
+  it("parses the replacement model from Google's 404 message", async () => {
+    const { retiredReplacement } = await import("../src/ai/gemini.js");
+    const msg = '{"error":{"code":404,"message":"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements."}}';
+    expect(retiredReplacement(msg)).toBe("gemini-3.8-flash");
+    expect(retiredReplacement("quota exceeded")).toBeNull();
+  });
+});

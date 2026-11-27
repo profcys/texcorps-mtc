@@ -2,7 +2,7 @@ import type { LLMProvider } from "./ai/types.js";
 import type { SecretStore } from "./secrets/types.js";
 import type { Store } from "./store/types.js";
 import type { ProviderKey } from "./shared/constants.js";
-import { AI_ACTIVITIES, DEFAULT_FIT_WEIGHTS, DEFAULT_MODELS, EVIDENCE_LEVELS, FIT_TYPES } from "./shared/constants.js";
+import { AI_ACTIVITIES, DEFAULT_FIT_WEIGHTS, DEFAULT_MODELS, EVIDENCE_LEVELS, RETIRED_MODELS, FIT_TYPES } from "./shared/constants.js";
 import type { Team, UserProfile } from "./shared/types.js";
 import { PROMPT_DEFAULTS } from "./prompts/defaults.js";
 
@@ -88,7 +88,9 @@ export const DEFAULT_SETTINGS: SystemSettings = {
 };
 export async function getSettings(deps: Deps): Promise<SystemSettings> {
   const s = await deps.store.get<SystemSettings>("system/settings");
-  return { ...DEFAULT_SETTINGS, ...(s ?? {}), allowMockProvider: deps.devMode || Boolean(s?.allowMockProvider && deps.devMode) };
+  const saved = (s?.models ?? DEFAULT_MODELS).filter((m) => !RETIRED_MODELS.includes(m.id));
+  const models = [...saved, ...DEFAULT_MODELS.filter((d) => !saved.some((m) => m.id === d.id))];
+  return { ...DEFAULT_SETTINGS, ...(s ?? {}), models, allowMockProvider: deps.devMode || Boolean(s?.allowMockProvider && deps.devMode) };
 }
 
 export interface Rubric { version: string; weights: Record<string, number>; items: Record<string, string[]>; approved: boolean; note?: string }
