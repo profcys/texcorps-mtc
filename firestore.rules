@@ -1,0 +1,11 @@
+rules_version = '2';
+// All data access goes through the authenticated API (Cloud Functions, Admin SDK), which enforces
+// role-based access, team isolation, evidence rules and audit logging. Clients never read or write
+// Firestore directly, so every client request is denied here (defense in depth).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

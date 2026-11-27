@@ -1,0 +1,10 @@
+rules_version = '2';
+// Uploaded BMC files, evidence attachments and report PDFs are private. They are written and
+// streamed only by the API after team access checks. Direct client access is denied.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

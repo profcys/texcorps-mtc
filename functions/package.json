@@ -1,0 +1,45 @@
+{
+  "name": "texcorps-mtc-functions",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev": "DEV_MODE=1 tsx watch src/dev-server.ts",
+    "start:dev": "DEV_MODE=1 tsx src/dev-server.ts",
+    "seed:kb": "tsx src/scripts/seed.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@google-cloud/secret-manager": "^8.0.0",
+    "@google/genai": "^3.6.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.0",
+    "multer": "^2.5.0",
+    "openai": "^7.65.0",
+    "papaparse": "^5.7.1",
+    "pdf-parse": "^1.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.7",
+    "@types/papaparse": "^5.5.2",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "5.6",
+    "vitest": "^2.1.9"
+  }
+}

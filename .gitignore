@@ -1,0 +1,12 @@
+node_modules/
+functions/lib/
+web/dist/
+.dev-data/
+.env
+.env.*
+!.env.example
+functions/.env.*
+!functions/.env.example
+.firebaserc
+*.log
+.firebase/
