@@ -10,3 +10,5 @@ functions/.env.*
 .firebaserc
 *.log
 .firebase/
+firestore.serverless.rules
+*.tsbuildinfo

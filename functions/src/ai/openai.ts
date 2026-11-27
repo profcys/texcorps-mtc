@@ -4,7 +4,7 @@ import { CompletionRequest, LLMProvider, classifyHttpError } from "./types.js";
 export const openaiProvider: LLMProvider = {
   key: "openai",
   async complete(apiKey, req: CompletionRequest) {
-    const client = new OpenAI({ apiKey, maxRetries: 2, timeout: 10 * 60 * 1000 });
+    const client = new OpenAI({ apiKey, dangerouslyAllowBrowser: typeof window !== "undefined", maxRetries: 2, timeout: 10 * 60 * 1000 });
     const parts: any[] = [];
     for (const a of req.attachments ?? []) {
       if (a.mimeType.startsWith("image/")) parts.push({ type: "image_url", image_url: { url: `data:${a.mimeType};base64,${a.dataBase64}` } });

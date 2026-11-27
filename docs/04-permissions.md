@@ -1,6 +1,6 @@
 # 4. 권한 매트릭스
 
-권한 판정은 서버 `loadTeam(ctx, teamId, need)`에서만 합니다. 거부 시 403과 함께 `access_denied` 감사로그가 남습니다.
+권한 판정은 API의 `loadTeam(ctx, teamId, need)`에서 하고, 무료 Spark 배포에서는 같은 규칙을 Firestore 보안 규칙(`firestore.serverless.rules.tpl`)이 다시 강제합니다(`scripts/test-rules.mjs` 38개 항목). 거부 시 403과 함께 `access_denied` 감사로그가 남습니다.
 
 | 기능 | 팀원 | 팀장 | 인스트럭터(배정 팀) | 관리자 | 타 팀 사용자 |
 |---|---|---|---|---|---|

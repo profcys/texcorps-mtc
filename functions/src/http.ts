@@ -61,7 +61,7 @@ async function acceptPendingInvites(deps: Deps, user: UserProfile) {
     if (inv.kind === "instructor") {
       const team = await deps.store.get(`teams/${inv.teamId}`);
       if (team) await deps.store.update(`teams/${inv.teamId}`, { instructorUids: [...new Set([...(team.instructorUids ?? []), user.uid])] });
-      if (!user.roles.includes("instructor")) { user.roles.push("instructor"); await deps.store.update(`users/${user.uid}`, { roles: user.roles }); }
+      if (!user.roles.includes("instructor")) { user.roles.push("instructor"); await deps.store.update(`users/${user.uid}`, { roles: user.roles, viaInvite: inv.id }); }
     } else {
       const team = await deps.store.get(`teams/${inv.teamId}`);
       if (team && !team.memberUids.includes(user.uid)) {

@@ -128,3 +128,6 @@ export async function getPrompt(deps: Deps, key: string): Promise<{ text: string
 export function fill(tpl: string, vars: Record<string, string>) {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
 }
+
+/** Deterministic invite id so Firestore rules can check an invite exists for the signed-in email (serverless mode). */
+export const inviteId = (kind: "member" | "instructor", teamId: string, email: string) => `invites/${kind}_${teamId}_${email.toLowerCase()}`;

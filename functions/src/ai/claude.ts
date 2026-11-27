@@ -7,7 +7,7 @@ const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5", "claude
 export const claudeProvider: LLMProvider = {
   key: "claude",
   async complete(apiKey, req: CompletionRequest) {
-    const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 10 * 60 * 1000 });
+    const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: typeof window !== "undefined", maxRetries: 2, timeout: 10 * 60 * 1000 });
     const content: Anthropic.ContentBlockParam[] = [];
     for (const a of req.attachments ?? []) {
       if (a.mimeType === "application/pdf") content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: a.dataBase64 } });

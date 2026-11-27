@@ -24,4 +24,7 @@ npm --prefix functions run typecheck && npm --prefix web run build
 ```
 
 ## 배포
-[docs/06-deploy.md](docs/06-deploy.md)를 참고하세요.
+- **무료 Spark**: `scripts/deploy-spark.sh` (서버 없이 브라우저 + Firestore 보안 규칙). 보안 규칙 시험: `node scripts/test-rules.mjs`
+- **Blaze**: `firebase deploy` (Cloud Functions)
+
+자세한 내용은 [docs/06-deploy.md](docs/06-deploy.md)를 참고하세요.

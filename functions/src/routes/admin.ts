@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { Ctx, HttpError, audit, getEvidenceRubric, getPolicy, getRubric, getSettings, isAdmin, isInstructor, nowIso, DEFAULT_SETTINGS } from "../context.js";
+import { Ctx, HttpError, audit, getEvidenceRubric, getPolicy, getRubric, getSettings, isAdmin, isInstructor, nowIso, DEFAULT_SETTINGS, inviteId } from "../context.js";
 import { extractFile } from "../files/extract.js";
 import { createSheetFromCsv } from "../google/drive.js";
 import { h, parse } from "../http.js";
@@ -58,7 +58,7 @@ export function adminRoutes(r: Router) {
     const team = await req.ctx.deps.store.get<Team>(`teams/${teamId}`);
     if (!team) throw new HttpError(404, "팀을 찾을 수 없습니다.");
     const users = await req.ctx.deps.store.list("users", { where: [{ field: "email", op: "==", value: email.toLowerCase() }] });
-    if (!users[0]) { await req.ctx.deps.store.add("invites", { email: email.toLowerCase(), teamId, kind: "instructor", createdAt: nowIso(req.ctx.deps) }); return { ok: true, pending: true }; }
+    if (!users[0]) { await req.ctx.deps.store.set(inviteId("instructor", teamId, email), { email: email.toLowerCase(), teamId, kind: "instructor", createdAt: nowIso(req.ctx.deps) }); return { ok: true, pending: true }; }
     const u = users[0];
     await req.ctx.deps.store.update(`teams/${teamId}`, { instructorUids: [...new Set([...(team.instructorUids ?? []), u.id])] });
     if (!u.roles?.includes("instructor")) await req.ctx.deps.store.update(`users/${u.id}`, { roles: [...(u.roles ?? []), "instructor"] });

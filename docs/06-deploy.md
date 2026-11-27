@@ -1,5 +1,38 @@
 # 6. 배포 매뉴얼 (Google Cloud / Firebase)
 
+두 가지 배포 방식이 있습니다.
+
+| | 무료 Spark (현재 선택) | Blaze |
+|---|---|---|
+| 서버 | 없음. API 코드가 브라우저에서 실행되고 Firestore 보안 규칙이 권한을 강제 | Cloud Functions |
+| AI API 키 | Firestore `secrets/` (본인만 읽기 가능) | Secret Manager |
+| 업로드 원본·보고서 PDF | 브라우저 세션 동안만 보관, 보고서는 Google Drive에 저장 | Cloud Storage |
+| 설정 파일 | `firebase.spark.json`, `firestore.serverless.rules.tpl` | `firebase.json`, `firestore.rules` |
+
+## 무료 Spark 배포 (한 번에)
+1. Firebase 프로젝트 생성(Spark 그대로).
+2. Google Cloud 콘솔 → IAM → 서비스 계정 생성(역할: 소유자) → JSON 키 발급.
+3. Firebase 콘솔 → Authentication → 시작하기 → 로그인 방법 → **Google 사용 설정** (OAuth 클라이언트가 자동 생성되므로 콘솔에서 한 번 눌러야 함).
+4. 실행:
+```bash
+export GCP_SA_KEY_JSON="$(cat key.json)" FIREBASE_PROJECT_ID=<프로젝트ID> ADMIN_EMAILS=<관리자이메일>
+npm i -g firebase-tools && scripts/deploy-spark.sh
+```
+스크립트가 API 활성화, Firestore(서울) 생성, 웹 앱 등록, Picker 키 발급, 보안 규칙 생성·배포, 호스팅 배포, 강의자료 지식베이스 등록까지 수행합니다. 주소: `https://<프로젝트ID>.web.app`
+
+보안 규칙 시험(로컬 에뮬레이터, 38개 항목):
+```bash
+ADMIN_EMAILS=admin@example.com node scripts/build-rules.mjs
+firebase emulators:start --only auth,firestore --project demo-texcorps --config firebase.spark.json &
+node scripts/test-rules.mjs
+```
+
+Spark 방식의 한계: AI 호출이 브라우저에서 각 사용자의 키로 직접 나갑니다. 사용량 한도는 화면에서 안내·차단하지만 본인 키에 대한 것이므로 우회해도 타인에게 피해가 없습니다. 승인·증거·권한 같은 핵심 규칙은 보안 규칙이 강제합니다.
+
+---
+
+## Blaze 배포
+
 ## 사전 준비
 1. Firebase 프로젝트 생성 → **Blaze(종량제) 요금제** (Cloud Functions 2세대·Secret Manager 사용).
 2. Google Cloud 콘솔에서 API 사용 설정: Cloud Functions, Cloud Run, Cloud Build, Artifact Registry, Firestore, **Secret Manager**, Cloud Storage, **Google Drive API**, **Google Picker API**, (선택) Google Sheets API.

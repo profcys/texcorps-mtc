@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { HttpError, audit, isAdmin, isInstructor, loadTeam, nowIso } from "../context.js";
+import { HttpError, audit, isAdmin, isInstructor, loadTeam, nowIso, inviteId } from "../context.js";
 import { h, parse, teamCrud } from "../http.js";
 import { DISCOVERY_STEPS, GATES, STAGE_MODES } from "../shared/constants.js";
 import type { Team } from "../shared/types.js";
@@ -97,7 +97,7 @@ export function coreRoutes(r: Router) {
       if (team.memberUids.includes(users[0].uid)) throw new HttpError(409, "이미 팀원입니다.");
       await req.ctx.deps.store.update(`teams/${teamId}`, { members: [...team.members, { uid: users[0].uid, email, displayName: users[0].displayName, role: b.role, responsibility: b.responsibility ?? "" }], memberUids: [...team.memberUids, users[0].uid] });
     } else {
-      await req.ctx.deps.store.add("invites", { email, teamId, role: b.role, kind: "member", createdAt: nowIso(req.ctx.deps), by: req.ctx.uid });
+      await req.ctx.deps.store.set(inviteId("member", teamId, email), { email, teamId, role: b.role, kind: "member", createdAt: nowIso(req.ctx.deps), by: req.ctx.uid });
     }
     await audit(req.ctx, "team.member.invite", `teams/${teamId}`, { teamId, after: { email, role: b.role } });
     return { ok: true, pending: !users[0] };

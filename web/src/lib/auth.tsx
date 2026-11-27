@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { initializeApp, type FirebaseApp } from "firebase/app";
-import { GoogleAuthProvider, getAuth, onIdTokenChanged, signInWithPopup, signOut, type Auth, type User } from "firebase/auth";
+import { GoogleAuthProvider, connectAuthEmulator, getAuth, onIdTokenChanged, signInWithCredential, signInWithPopup, signOut, type Auth, type User } from "firebase/auth";
 
 const cfg = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY, authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -9,7 +9,17 @@ const cfg = {
 export const DEV_LOGIN = import.meta.env.VITE_DEV_LOGIN === "1" || !cfg.apiKey;
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
-if (!DEV_LOGIN) { app = initializeApp(cfg); auth = getAuth(app); }
+if (!DEV_LOGIN) {
+  app = initializeApp(cfg); auth = getAuth(app);
+  if (import.meta.env.VITE_USE_EMULATOR === "1") {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    // local emulator test hook: sign in as any Google account without a popup
+    (window as any).__emuLogin = (email: string) => signInWithCredential(auth!, GoogleAuthProvider.credential(JSON.stringify({ sub: email.replace(/\W/g, "_"), email, email_verified: true, name: email.split("@")[0] })));
+  }
+}
+/** Free (Spark) plan: the API runs in the browser against Firestore (see src/serverless). */
+export const SERVERLESS = import.meta.env.VITE_SERVERLESS === "1" && !DEV_LOGIN;
+export const firebaseApp = () => app;
 
 /** drive.file: only files the user opens with Picker or that the app creates (reports). */
 export const GOOGLE_SCOPES = ["https://www.googleapis.com/auth/drive.file"];
