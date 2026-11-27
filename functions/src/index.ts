@@ -9,7 +9,7 @@ import { getStorage } from "firebase-admin/storage";
 import { onRequest } from "firebase-functions/v2/https";
 import { claudeProvider } from "./ai/claude.js";
 import { geminiProvider } from "./ai/gemini.js";
-import { openaiProvider } from "./ai/openai.js";
+import { groqProvider, openaiProvider } from "./ai/openai.js";
 import { createApp } from "./app.js";
 import type { Deps } from "./context.js";
 import { GcsFileStore } from "./files/store.js";
@@ -25,7 +25,7 @@ db.settings({ ignoreUndefinedProperties: true });
 const deps: Deps = {
   store: new FirestoreStore(db),
   secrets: new GcpSecretStore(projectId),
-  providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider },
+  providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider, groq: groqProvider },
   devMode: false,
   adminEmails: (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
   verifyToken: async (token) => {

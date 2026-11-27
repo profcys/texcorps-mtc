@@ -11,7 +11,7 @@ import { renderKB, searchKB } from "../rag/index.js";
 import { PANEL_EXPERTS, ProviderKey } from "../shared/constants.js";
 import type { BMCVersion, Evidence, Hypothesis, Stage1Run } from "../shared/types.js";
 
-const Override = z.object({ provider: z.enum(["gemini", "openai", "claude", "mock"]), model: z.string() }).optional();
+const Override = z.object({ provider: z.enum(["gemini", "openai", "claude", "groq", "mock"]), model: z.string() }).optional();
 
 export function stage1Routes(r: Router) {
   const runPath = (t: string, id: string) => `teams/${t}/stage1Runs/${id}`;
@@ -96,7 +96,7 @@ export function stage1Routes(r: Router) {
   r.post("/teams/:teamId/stage1/runs/:runId/compare/:role", h(async (req) => {
     const { teamId, team, run, blocks } = await loadRun(req);
     const role = parse(z.enum(PANEL_EXPERTS as [string, ...string[]]), req.params.role) as "market";
-    const { models } = parse(z.object({ models: z.array(z.object({ provider: z.enum(["gemini", "openai", "claude", "mock"]), model: z.string() })).min(2).max(3) }), req.body);
+    const { models } = parse(z.object({ models: z.array(z.object({ provider: z.enum(["gemini", "openai", "claude", "groq", "mock"]), model: z.string() })).min(2).max(3) }), req.body);
     const reviews = [];
     const errors: string[] = [];
     for (const m of models) {

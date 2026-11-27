@@ -12,8 +12,8 @@ import { searchKB } from "../rag/index.js";
 import { maskKey, secretRefFor } from "../secrets/types.js";
 import type { KeyMeta } from "../shared/types.js";
 
-const Provider = z.enum(["gemini", "openai", "claude"]);
-const ModelPick = z.object({ provider: z.enum(["gemini", "openai", "claude", "mock"]), model: z.string().min(1).max(100) });
+const Provider = z.enum(["gemini", "openai", "claude", "groq"]);
+const ModelPick = z.object({ provider: z.enum(["gemini", "openai", "claude", "groq", "mock"]), model: z.string().min(1).max(100) });
 
 export function aiRoutes(r: Router) {
   r.get("/ai/models", h(async (req) => {
@@ -43,7 +43,7 @@ export function aiRoutes(r: Router) {
     return { ok: true };
   }));
   r.post("/me/keys/:provider/test", h(async (req) => {
-    const provider = parse(z.enum(["gemini", "openai", "claude", "mock"]), req.params.provider);
+    const provider = parse(z.enum(["gemini", "openai", "claude", "groq", "mock"]), req.params.provider);
     const { model } = parse(z.object({ model: z.string().min(1) }), req.body);
     const at = nowIso(req.ctx.deps);
     try {
@@ -62,7 +62,7 @@ export function aiRoutes(r: Router) {
   r.get("/me/ai-settings", h(async (req) => getAISettings(req.ctx)));
   r.put("/me/ai-settings", h(async (req) => {
     const b = parse(z.object({
-      defaultProvider: z.enum(["gemini", "openai", "claude", "mock"]).optional(), defaultModel: z.string().max(100).optional(),
+      defaultProvider: z.enum(["gemini", "openai", "claude", "groq", "mock"]).optional(), defaultModel: z.string().max(100).optional(),
       stageModels: z.record(z.string(), ModelPick).optional(), roleModels: z.record(z.string(), ModelPick).optional(),
       dailyCallLimit: z.number().int().min(0).max(10000).optional(), monthlyCostLimitUsd: z.number().min(0).max(10000).optional(),
     }), req.body);

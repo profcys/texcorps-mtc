@@ -30,7 +30,7 @@ export async function resolveModel(ctx: Ctx, roleKey?: string, stage?: "stage1" 
     if (m) return { provider: k.provider, model: m.id };
   }
   if (ctx.deps.devMode) return { provider: "mock" as ProviderKey, model: "mock-dev" };
-  throw new AIError("no_key", "AI API Key가 등록되어 있지 않습니다. 'AI 및 API 설정'에서 Gemini, OpenAI 또는 Claude API Key를 입력하고 연결 테스트를 진행하세요.", 400);
+  throw new AIError("no_key", "AI API Key가 등록되어 있지 않습니다. 'AI 및 API 설정'에서 Gemini, OpenAI, Claude 또는 Groq API Key를 입력하고 연결 테스트를 진행하세요.", 400);
 }
 
 export async function loadKey(ctx: Ctx, provider: ProviderKey): Promise<string> {

@@ -8,7 +8,7 @@ import { getFirestore, connectFirestoreEmulator, initializeFirestore, type Fires
 import type { FirebaseApp } from "firebase/app";
 import { claudeProvider } from "@fn/ai/claude";
 import { geminiProvider } from "@fn/ai/gemini";
-import { openaiProvider } from "@fn/ai/openai";
+import { groqProvider, openaiProvider } from "@fn/ai/openai";
 import { mockProvider } from "@fn/ai/mock";
 import type { Deps } from "@fn/context";
 import { authMiddleware, errorHandler } from "@fn/http";
@@ -36,7 +36,7 @@ function init(app: FirebaseApp) {
   deps = {
     store: new WebFirestoreStore(db),
     secrets: new WebSecretStore(db),
-    providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider, ...(emulator ? { mock: mockProvider } : {}) },
+    providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider, groq: groqProvider, ...(emulator ? { mock: mockProvider } : {}) },
     devMode: emulator, // mock AI only against the local emulator
     adminEmails: String(import.meta.env.VITE_ADMIN_EMAILS ?? "").split(",").map((s: string) => s.trim().toLowerCase()).filter(Boolean),
     verifyToken: async () => {

@@ -416,6 +416,7 @@ export const AI_PROVIDERS = [
   { key: "gemini", ko: "Google Gemini", en: "Google Gemini" },
   { key: "openai", ko: "OpenAI (ChatGPT 계열)", en: "OpenAI" },
   { key: "claude", ko: "Anthropic Claude", en: "Anthropic Claude" },
+  { key: "groq", ko: "Groq Cloud", en: "Groq Cloud" },
 ] as const;
 export type ProviderKey = (typeof AI_PROVIDERS)[number]["key"] | "mock";
 /** Default model catalogue — admin can edit (system settings). Prices are USD per 1M tokens (input/output), estimates only. */
@@ -426,6 +427,9 @@ export const DEFAULT_MODELS: { provider: ProviderKey; id: string; label: string;
   { provider: "gemini", id: "gemini-3.8-flash", label: "Gemini 3.8 Flash", inPrice: 0.3, outPrice: 2.5, vision: true, default: true },
   { provider: "openai", id: "gpt-5", label: "GPT-5", inPrice: 1.25, outPrice: 10, vision: true, default: true },
   { provider: "openai", id: "gpt-5-mini", label: "GPT-5 mini", inPrice: 0.25, outPrice: 2, vision: true },
+  { provider: "groq", id: "openai/gpt-oss-120b", label: "GPT-OSS 120B (Groq)", inPrice: 0.15, outPrice: 0.75, vision: false, default: true },
+  { provider: "groq", id: "llama-3.3-70b-versatile", label: "Llama 3.3 70B (Groq)", inPrice: 0.59, outPrice: 0.79, vision: false },
+  { provider: "groq", id: "openai/gpt-oss-20b", label: "GPT-OSS 20B (Groq)", inPrice: 0.075, outPrice: 0.3, vision: false },
 ];
 
 /** Model ids the providers have retired; saved settings that still point at them fall back to the provider default. */

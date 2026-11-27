@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { claudeProvider } from "./ai/claude.js";
 import { geminiProvider } from "./ai/gemini.js";
 import { mockProvider } from "./ai/mock.js";
-import { openaiProvider } from "./ai/openai.js";
+import { groqProvider, openaiProvider } from "./ai/openai.js";
 import { createApp } from "./app.js";
 import type { Deps } from "./context.js";
 import { LocalFileStore } from "./files/store.js";
@@ -18,7 +18,7 @@ fs.mkdirSync(dir, { recursive: true });
 const deps: Deps = {
   store: new MemoryStore(path.join(dir, "store.json")),
   secrets: new MemorySecretStore(process.env.DEV_SECRET_PASSPHRASE ?? "dev-only-passphrase"),
-  providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider, mock: mockProvider } as Deps["providers"],
+  providers: { claude: claudeProvider, openai: openaiProvider, gemini: geminiProvider, groq: groqProvider, mock: mockProvider } as Deps["providers"],
   devMode: true,
   adminEmails: (process.env.ADMIN_EMAILS ?? "admin@example.com").split(",").map((s) => s.trim().toLowerCase()),
   verifyToken: async () => null,

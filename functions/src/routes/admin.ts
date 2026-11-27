@@ -279,7 +279,7 @@ export function adminRoutes(r: Router) {
   r.put("/admin/settings", h(async (req) => {
     requireAdmin(req.ctx);
     const b = parse(z.object({
-      models: z.array(z.object({ provider: z.enum(["gemini", "openai", "claude"]), id: z.string().min(1), label: z.string(), inPrice: z.number().min(0), outPrice: z.number().min(0), vision: z.boolean(), default: z.boolean().optional() })).optional(),
+      models: z.array(z.object({ provider: z.enum(["gemini", "openai", "claude", "groq"]), id: z.string().min(1), label: z.string(), inPrice: z.number().min(0), outPrice: z.number().min(0), vision: z.boolean(), default: z.boolean().optional() })).optional(),
       maxDailyCallsPerUser: z.number().int().min(1).optional(), maxMonthlyCostPerUserUsd: z.number().min(0).optional(), minProceedEvidenceLevel: z.enum(["E0", "E1", "E2", "E3", "E4", "E5"]).optional(),
       proceedRequiresInstructor: z.boolean().optional(), requiredInterviews: z.number().int().min(0).optional(), gates: z.record(z.string(), z.string()).optional(),
       institutionName: z.string().max(200).optional(), logoUrl: z.string().max(1000).optional(), retentionDays: z.number().int().min(30).optional(),

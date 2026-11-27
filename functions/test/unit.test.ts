@@ -52,3 +52,12 @@ describe("gemini model retirement", () => {
     expect(retiredReplacement("quota exceeded")).toBeNull();
   });
 });
+
+describe("groq model fallback", () => {
+  it("picks a general chat model and skips speech/guard models", async () => {
+    const { pickGroqModel } = await import("../src/ai/openai.js");
+    expect(pickGroqModel(["whisper-large-v3", "meta-llama/llama-guard-4-12b", "llama-3.1-8b-instant", "openai/gpt-oss-120b"])).toBe("openai/gpt-oss-120b");
+    expect(pickGroqModel(["whisper-large-v3", "llama-3.1-8b-instant"])).toBe("llama-3.1-8b-instant");
+    expect(pickGroqModel([])).toBeNull();
+  });
+});
