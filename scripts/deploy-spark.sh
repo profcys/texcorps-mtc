@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 # One-shot install on the free Firebase (Spark) plan: Firestore + Auth + Hosting, no Cloud Functions.
-# Needs: GCP_SA_KEY_JSON (service-account JSON, Owner on the project), FIREBASE_PROJECT_ID, ADMIN_EMAILS.
+# Needs: FIREBASE_PROJECT_ID, ADMIN_EMAILS. Runs as the signed-in gcloud user (e.g. Google Cloud Shell),
+# or as a service account when GCP_SA_KEY_JSON (JSON key, Owner on the project) is set.
 set -euo pipefail
-: "${GCP_SA_KEY_JSON:?set GCP_SA_KEY_JSON}" "${FIREBASE_PROJECT_ID:?set FIREBASE_PROJECT_ID}" "${ADMIN_EMAILS:?set ADMIN_EMAILS}"
+: "${FIREBASE_PROJECT_ID:?set FIREBASE_PROJECT_ID}" "${ADMIN_EMAILS:?set ADMIN_EMAILS}"
 P="$FIREBASE_PROJECT_ID"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-KEY="$(mktemp)"; trap 'rm -f "$KEY"' EXIT
-printf '%s' "$GCP_SA_KEY_JSON" > "$KEY"
-export GOOGLE_APPLICATION_CREDENTIALS="$KEY" GCLOUD_PROJECT="$P"
-
-echo "== 1/7 sign in as the service account"
-gcloud auth activate-service-account --key-file "$KEY" --quiet
+export GCLOUD_PROJECT="$P"
+echo "== 1/7 credentials"
+if [ -n "${GCP_SA_KEY_JSON:-}" ]; then
+  KEY="$(mktemp)"; trap 'rm -f "$KEY"' EXIT
+  printf '%s' "$GCP_SA_KEY_JSON" > "$KEY"
+  export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
+  gcloud auth activate-service-account --key-file "$KEY" --quiet
+else
+  # Cloud Shell: firebase-tools and the seed script use Application Default Credentials
+  gcloud auth application-default print-access-token >/dev/null 2>&1 || { echo "Run: gcloud auth application-default login"; exit 1; }
+fi
 gcloud config set project "$P" --quiet
 
 echo "== 2/7 enable APIs"
