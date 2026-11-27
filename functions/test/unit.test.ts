@@ -32,3 +32,14 @@ describe("기타 규칙", () => {
   it("증거 없는 단정 표현 경고", () => { expect(claimWarnings("시장성이 검증되었다", { realEvidence: 0, finalProceed: false, maxLevel: -1 }).length).toBeGreaterThan(0); });
   it("확장자 위조 파일 거부", () => { expect(() => validateUpload("a.pdf", Buffer.from("not a pdf"))).toThrow(); });
 });
+
+import { decodeNested, encodeNested } from "../src/store/types.js";
+describe("Firestore nested arrays", () => {
+  const hasNested = (v: any): boolean => Array.isArray(v) ? v.some((x) => Array.isArray(x) || hasNested(x)) : v && typeof v === "object" ? Object.values(v).some(hasNested) : false;
+  it("encodes arrays inside arrays and restores them", () => {
+    const doc = { sections: [{ rows: [["a", 1], ["b", [2, 3]]] }], tags: ["x"] };
+    const enc = encodeNested(doc);
+    expect(hasNested(enc)).toBe(false);
+    expect(decodeNested(enc)).toEqual(doc);
+  });
+});

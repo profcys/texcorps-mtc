@@ -36,3 +36,22 @@ export function sortAndLimit<T extends Record<string, any>>(rows: T[], opts: Lis
   if (opts.limit) out = out.slice(0, opts.limit);
   return out;
 }
+
+/**
+ * Firestore rejects arrays nested directly inside arrays (e.g. report table rows).
+ * Inner arrays are stored as { __arr: [...] } and restored on read.
+ */
+export function encodeNested(v: any, inArray = false): any {
+  if (Array.isArray(v)) { const out = v.map((x) => encodeNested(x, true)); return inArray ? { __arr: out } : out; }
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encodeNested(x, false)]));
+  return v;
+}
+export function decodeNested(v: any): any {
+  if (Array.isArray(v)) return v.map(decodeNested);
+  if (v && typeof v === "object") {
+    const keys = Object.keys(v);
+    if (keys.length === 1 && keys[0] === "__arr" && Array.isArray(v.__arr)) return v.__arr.map(decodeNested);
+    return Object.fromEntries(keys.map((k) => [k, decodeNested(v[k])]));
+  }
+  return v;
+}
